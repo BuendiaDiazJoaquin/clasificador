@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Documentos | Clasificador{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 mb-1">Documentos</h1>
+    <p class="text-muted mb-0">Carga y consulta documentos procesados.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'documents:upload' %}">Cargar documento</a>
+</div>
+<div class="card shadow-sm">
+  <div class="card-body">
+    {% include "documents/partials/document_table.html" %}
+  </div>
+</div>
+{% endblock %}

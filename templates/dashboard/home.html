@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Inicio | Clasificador{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Documentos</h5>
+        <p class="display-6 mb-2">{{ document_count }}</p>
+        <p class="text-muted mb-3">PDF y DOCX cargados para extracción.</p>
+        <a class="btn btn-primary" href="{% url 'documents:upload' %}">Cargar documento</a>
+        <a class="btn btn-outline-secondary" href="{% url 'documents:list' %}">Ver listado</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Noticias</h5>
+        <p class="display-6 mb-2">{{ news_count }}</p>
+        <p class="text-muted mb-3">URLs registradas para extracción de contenido.</p>
+        <a class="btn btn-warning" href="{% url 'news:submit' %}">Registrar noticia</a>
+        <a class="btn btn-outline-secondary" href="{% url 'news:list' %}">Ver listado</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header">Documentos recientes</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Nombre</th><th>Estado</th><th></th></tr></thead>
+          <tbody>
+          {% for doc in recent_documents %}
+            <tr>
+              <td class="text-truncate" style="max-width:260px">{{ doc.original_name }}</td>
+              <td>{% include "documents/partials/status_badge.html" with status=doc.status %}</td>
+              <td><a href="{% url 'documents:detail' doc.pk %}">Ver</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="text-muted p-3">Sin documentos todavía.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header">Noticias recientes</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Título / URL</th><th>Estado</th><th></th></tr></thead>
+          <tbody>
+          {% for item in recent_news %}
+            <tr>
+              <td class="text-truncate" style="max-width:260px">{{ item.title|default:item.source_url }}</td>
+              <td>{% include "news/partials/status_badge.html" with status=item.status %}</td>
+              <td><a href="{% url 'news:detail' item.pk %}">Ver</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="text-muted p-3">Sin noticias todavía.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

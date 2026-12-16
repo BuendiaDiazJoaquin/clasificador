@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title|default:"Noticia" }} | Clasificador{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="h4 mb-1">{{ article.title|default:article.source_url }}</h1>
+    <p class="text-muted mb-0">Estado: {% include "news/partials/status_badge.html" with status=article.status %}</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'news:list' %}">Volver</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header">Metadatos</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-5">Fuente</dt><dd class="col-7">{{ article.source_name|default:"-" }}</dd>
+          <dt class="col-5">Publicada</dt><dd class="col-7">{{ article.published_at|date:"Y-m-d H:i"|default:"-" }}</dd>
+          <dt class="col-5">Extraída</dt><dd class="col-7">{{ article.extracted_at|date:"Y-m-d H:i"|default:"-" }}</dd>
+          <dt class="col-5">URL</dt><dd class="col-7"><a href="{{ article.source_url }}" target="_blank" rel="noopener noreferrer">Abrir</a></dd>
+        </dl>
+      </div>
+    </div>
+    {% if article.error_message %}
+    <div class="card shadow-sm mt-3 border-danger">
+      <div class="card-header text-danger">Error</div>
+      <div class="card-body"><pre class="mb-0 small">{{ article.error_message }}</pre></div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header">Texto normalizado</div>
+      <div class="card-body">
+        <pre class="mb-0" style="white-space: pre-wrap;">{{ article.normalized_text|default:"(sin contenido)" }}</pre>
+      </div>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-header">Texto extraído</div>
+      <div class="card-body">
+        <pre class="mb-0" style="white-space: pre-wrap;">{{ article.extracted_text|default:"(sin contenido)" }}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

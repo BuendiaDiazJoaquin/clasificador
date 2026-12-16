@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ document.original_name }} | Clasificador{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="h4 mb-1">{{ document.original_name }}</h1>
+    <p class="text-muted mb-0">Estado: {% include "documents/partials/status_badge.html" with status=document.status %}</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'documents:list' %}">Volver</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header">Metadatos</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-5">Tipo</dt><dd class="col-7">{{ document.mime_type|default:"-" }}</dd>
+          <dt class="col-5">Tamaño</dt><dd class="col-7">{{ document.file_size }} bytes</dd>
+          <dt class="col-5">Creado</dt><dd class="col-7">{{ document.created_at|date:"Y-m-d H:i" }}</dd>
+          <dt class="col-5">Actualizado</dt><dd class="col-7">{{ document.updated_at|date:"Y-m-d H:i" }}</dd>
+        </dl>
+        {% if document.file %}
+          <a class="btn btn-sm btn-outline-primary mt-3" href="{{ document.file.url }}" target="_blank">Archivo original</a>
+        {% endif %}
+      </div>
+    </div>
+    {% if document.error_message %}
+    <div class="card shadow-sm mt-3 border-danger">
+      <div class="card-header text-danger">Error</div>
+      <div class="card-body"><pre class="mb-0 small">{{ document.error_message }}</pre></div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header">Texto normalizado</div>
+      <div class="card-body">
+        <pre class="mb-0" style="white-space: pre-wrap;">{{ document.normalized_text|default:"(sin contenido)" }}</pre>
+      </div>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-header">Texto extraído</div>
+      <div class="card-body">
+        <pre class="mb-0" style="white-space: pre-wrap;">{{ document.extracted_text|default:"(sin contenido)" }}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

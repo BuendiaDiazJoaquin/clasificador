@@ -1,0 +1,9 @@
+{% if status == "completed" %}
+<span class="badge text-bg-success">Completado</span>
+{% elif status == "failed" %}
+<span class="badge text-bg-danger">Fallido</span>
+{% elif status == "processing" %}
+<span class="badge text-bg-warning">Procesando</span>
+{% else %}
+<span class="badge text-bg-secondary">Pendiente</span>
+{% endif %}

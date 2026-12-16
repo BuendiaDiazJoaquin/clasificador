@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Cargar documento | Clasificador{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-3">Cargar documento</h1>
+        <p class="text-muted">Formatos permitidos: PDF y DOCX. El texto se extrae y normaliza al cargar.</p>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            {{ form.file.label_tag }}
+            <input type="file" name="file" class="form-control" accept=".pdf,.docx" required>
+            {% for error in form.file.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          <button class="btn btn-primary" type="submit">Procesar documento</button>
+          <a class="btn btn-outline-secondary" href="{% url 'documents:list' %}">Volver</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

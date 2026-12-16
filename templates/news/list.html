@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Noticias | Clasificador{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 mb-1">Noticias</h1>
+    <p class="text-muted mb-0">Registra URLs y consulta el contenido extraído.</p>
+  </div>
+  <a class="btn btn-warning" href="{% url 'news:submit' %}">Registrar noticia</a>
+</div>
+<div class="card shadow-sm">
+  <div class="card-body">
+    {% include "news/partials/article_table.html" %}
+  </div>
+</div>
+{% endblock %}

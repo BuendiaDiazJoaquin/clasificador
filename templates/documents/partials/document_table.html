@@ -1,0 +1,28 @@
+<div id="documents-table">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Formato</th>
+          <th>Estado</th>
+          <th>Creado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for doc in documents %}
+        <tr>
+          <td>{{ doc.original_name }}</td>
+          <td>{{ doc.mime_type|default:"-" }}</td>
+          <td>{% include "documents/partials/status_badge.html" with status=doc.status %}</td>
+          <td>{{ doc.created_at|date:"Y-m-d H:i" }}</td>
+          <td><a class="btn btn-sm btn-outline-primary" href="{% url 'documents:detail' doc.pk %}">Detalle</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-muted">No hay documentos registrados.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

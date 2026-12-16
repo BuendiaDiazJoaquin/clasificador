@@ -1,0 +1,28 @@
+<div id="articles-table">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Título</th>
+          <th>Fuente</th>
+          <th>Estado</th>
+          <th>Extraída</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for item in articles %}
+        <tr>
+          <td class="text-truncate" style="max-width:340px">{{ item.title|default:item.source_url }}</td>
+          <td>{{ item.source_name|default:"-" }}</td>
+          <td>{% include "news/partials/status_badge.html" with status=item.status %}</td>
+          <td>{{ item.extracted_at|date:"Y-m-d H:i"|default:"-" }}</td>
+          <td><a class="btn btn-sm btn-outline-primary" href="{% url 'news:detail' item.pk %}">Detalle</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-muted">No hay noticias registradas.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
