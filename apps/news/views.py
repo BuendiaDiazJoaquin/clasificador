@@ -36,4 +36,5 @@ def news_submit(request):
 
 def news_detail(request, pk: int):
     article = get_object_or_404(NewsArticle, pk=pk)
-    return render(request, "news/detail.html", {"article": article})
+    latest_proposal = article.classification_proposals.order_by("-created_at").first()
+    return render(request, "news/detail.html", {"article": article, "latest_proposal": latest_proposal})

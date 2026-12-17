@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Revisión | Clasificador{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 mb-1">Cola de revisión</h1>
+    <p class="text-muted mb-0">Propuestas generadas por Gemini para validación humana.</p>
+  </div>
+</div>
+
+<form class="row g-2 mb-3" method="get"
+      hx-get="{% url 'reviews:queue' %}"
+      hx-target="#review-queue-table"
+      hx-swap="outerHTML"
+      hx-push-url="true">
+  <div class="col-md-4">
+    <label class="form-label">Tipo de contenido</label>
+    <select class="form-select" name="type">
+      <option value="">Todos</option>
+      <option value="document" {% if content_type == "document" %}selected{% endif %}>Documentos</option>
+      <option value="news" {% if content_type == "news" %}selected{% endif %}>Noticias</option>
+    </select>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Estado</label>
+    <select class="form-select" name="status">
+      <option value="">Todos</option>
+      {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4 d-flex align-items-end gap-2">
+    <button class="btn btn-primary" type="submit">Filtrar</button>
+    <a class="btn btn-outline-secondary" href="{% url 'reviews:queue' %}">Limpiar</a>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    {% include "reviews/partials/queue_table.html" %}
+  </div>
+</div>
+{% endblock %}

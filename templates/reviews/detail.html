@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Revisión #{{ proposal.id }} | Clasificador{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="h4 mb-1">Propuesta #{{ proposal.id }}</h1>
+    <p class="text-muted mb-0">
+      {% if proposal.document_id %}Documento: {{ proposal.document.original_name }}{% else %}Noticia: {{ proposal.news_article.title|default:proposal.news_article.source_url }}{% endif %}
+      · Estado: {% include "reviews/partials/status_badge.html" with status=proposal.status %}
+    </p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'reviews:queue' %}">Volver a la cola</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header">Contenido (vista previa)</div>
+      <div class="card-body">
+        <pre class="mb-0" style="white-space: pre-wrap; max-height: 420px; overflow:auto;">{{ preview_text|default:"(sin contenido normalizado)"|truncatechars:6000 }}</pre>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header">Metadatos de la propuesta</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-5">Proveedor</dt><dd class="col-7">{{ proposal.get_provider_display }}</dd>
+          <dt class="col-5">Modelo</dt><dd class="col-7">{{ proposal.model_name|default:"-" }}</dd>
+          <dt class="col-5">Prompt</dt><dd class="col-7">{{ proposal.prompt_version|default:"-" }}</dd>
+          <dt class="col-5">Caracteres</dt><dd class="col-7">{{ proposal.input_char_count }}</dd>
+          <dt class="col-5">Generada</dt><dd class="col-7">{{ proposal.created_at|date:"Y-m-d H:i" }}</dd>
+          <dt class="col-5">Revisada por</dt><dd class="col-7">{{ proposal.reviewed_by|default:"-" }}</dd>
+          <dt class="col-5">Revisada en</dt><dd class="col-7">{{ proposal.reviewed_at|date:"Y-m-d H:i"|default:"-" }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    {% if proposal.error_message %}
+    <div class="card shadow-sm mt-3 border-danger">
+      <div class="card-header text-danger">Error</div>
+      <div class="card-body"><pre class="mb-0 small">{{ proposal.error_message }}</pre></div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header">Propuesta de Gemini</div>
+      <div class="card-body">
+        {% if proposal.proposed_labels %}
+          {% if proposal.document_id %}
+            <p><strong>Tipo documental:</strong> {{ proposal.proposed_labels.document_type }}</p>
+            <p><strong>Temáticas:</strong> {{ proposal.proposed_labels.topics|join:", " }}</p>
+            <p><strong>Justificación (tipo):</strong> {{ proposal.justifications.document_type }}</p>
+            <p class="mb-0"><strong>Justificación (temáticas):</strong> {{ proposal.justifications.topics }}</p>
+          {% else %}
+            <p><strong>Sentimiento:</strong> {{ proposal.proposed_labels.sentiment }}</p>
+            <p><strong>Impacto:</strong> {{ proposal.proposed_labels.impact }}</p>
+            <p><strong>Justificación (sentimiento):</strong> {{ proposal.justifications.sentiment }}</p>
+            <p class="mb-0"><strong>Justificación (impacto):</strong> {{ proposal.justifications.impact }}</p>
+          {% endif %}
+        {% else %}
+          <p class="text-muted mb-0">No hay etiquetas propuestas (la generación falló).</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if proposal.final_labels %}
+    <div class="card shadow-sm mb-3 border-success">
+      <div class="card-header text-success">Etiquetas finales (decisión humana)</div>
+      <div class="card-body">
+        {% if proposal.document_id %}
+          <p><strong>Tipo documental:</strong> {{ proposal.final_labels.document_type }}</p>
+          <p class="mb-0"><strong>Temáticas:</strong> {{ proposal.final_labels.topics|join:", " }}</p>
+        {% else %}
+          <p><strong>Sentimiento:</strong> {{ proposal.final_labels.sentiment }}</p>
+          <p class="mb-0"><strong>Impacto:</strong> {{ proposal.final_labels.impact }}</p>
+        {% endif %}
+        {% if proposal.review_comment %}
+          <hr>
+          <p class="mb-0"><strong>Comentario:</strong> {{ proposal.review_comment }}</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if proposal.status == "pending" %}
+    <div class="card shadow-sm mb-3">
+      <div class="card-header">Revisión humana</div>
+      <div class="card-body">
+        <form method="post" action="{% url 'reviews:approve' proposal.pk %}" class="mb-3">
+          {% csrf_token %}
+          <button class="btn btn-success" type="submit" {% if not proposal.proposed_labels %}disabled{% endif %}>Aprobar propuesta</button>
+        </form>
+
+        <hr>
+        <h2 class="h6">Corregir etiquetas</h2>
+        <form method="post" action="{% url 'reviews:correct' proposal.pk %}">
+          {% csrf_token %}
+          {% if proposal.document_id %}
+            <div class="mb-3">
+              <label class="form-label fw-semibold">{{ correction_form.document_type.label }}</label>
+              {{ correction_form.document_type }}
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">{{ correction_form.topics.label }}</label>
+              {{ correction_form.topics }}
+            </div>
+          {% else %}
+            <div class="mb-3">
+              <label class="form-label fw-semibold">{{ correction_form.sentiment.label }}</label>
+              {{ correction_form.sentiment }}
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">{{ correction_form.impact.label }}</label>
+              {{ correction_form.impact }}
+            </div>
+          {% endif %}
+          <div class="mb-3">
+            {{ correction_form.comment.label_tag }}
+            {{ correction_form.comment }}
+          </div>
+          <button class="btn btn-primary" type="submit">Guardar corrección</button>
+        </form>
+
+        <hr>
+        <h2 class="h6">Rechazar propuesta</h2>
+        <form method="post" action="{% url 'reviews:reject' proposal.pk %}">
+          {% csrf_token %}
+          <div class="mb-2">
+            {{ reject_form.comment }}
+          </div>
+          <button class="btn btn-outline-danger" type="submit">Rechazar</button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+      <div class="alert alert-info">Esta propuesta ya fue revisada. Para una nueva clasificación, genera otra propuesta desde el documento o la noticia.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

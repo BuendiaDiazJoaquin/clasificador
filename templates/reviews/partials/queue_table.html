@@ -1,0 +1,32 @@
+<div id="review-queue-table">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Tipo</th>
+          <th>Contenido</th>
+          <th>Estado</th>
+          <th>Modelo</th>
+          <th>Creada</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for p in proposals %}
+        <tr>
+          <td>#{{ p.id }}</td>
+          <td>{% if p.document_id %}Documento{% else %}Noticia{% endif %}</td>
+          <td class="text-truncate" style="max-width:320px">{{ p.target_label }}</td>
+          <td>{% include "reviews/partials/status_badge.html" with status=p.status %}</td>
+          <td>{{ p.model_name|default:"-" }}</td>
+          <td>{{ p.created_at|date:"Y-m-d H:i" }}</td>
+          <td><a class="btn btn-sm btn-outline-primary" href="{% url 'reviews:detail' p.pk %}">Revisar</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="text-muted">No hay propuestas para los filtros seleccionados.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

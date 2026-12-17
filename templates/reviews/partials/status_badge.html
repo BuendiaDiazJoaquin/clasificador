@@ -1,0 +1,11 @@
+{% if status == "approved" %}
+<span class="badge text-bg-success">Aprobada</span>
+{% elif status == "corrected" %}
+<span class="badge text-bg-primary">Corregida</span>
+{% elif status == "rejected" %}
+<span class="badge text-bg-danger">Rechazada</span>
+{% elif status == "failed" %}
+<span class="badge text-bg-dark">Fallida</span>
+{% else %}
+<span class="badge text-bg-warning text-dark">Pendiente</span>
+{% endif %}

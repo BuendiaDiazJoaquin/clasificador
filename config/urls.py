@@ -8,6 +8,7 @@ urlpatterns = [
     path("", include("apps.dashboard.urls")),
     path("documents/", include("apps.documents.urls")),
     path("news/", include("apps.news.urls")),
+    path("reviews/", include("apps.reviews.urls")),
 ]
 
 if settings.DEBUG:

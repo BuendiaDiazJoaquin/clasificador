@@ -8,7 +8,11 @@ SECRET_KEY = config("SECRET_KEY")
 
 DEBUG = False
 
-ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="").split(",") if config("ALLOWED_HOSTS", default="") else []
+ALLOWED_HOSTS = (
+    config("ALLOWED_HOSTS", default="").split(",")
+    if config("ALLOWED_HOSTS", default="")
+    else []
+)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -20,6 +24,7 @@ INSTALLED_APPS = [
     "apps.documents",
     "apps.news",
     "apps.dashboard",
+    "apps.reviews",
 ]
 
 MIDDLEWARE = [
@@ -72,7 +77,9 @@ else:
     }
 
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
+    },
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
@@ -93,3 +100,9 @@ MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LOGIN_URL = "admin:login"
+LOGIN_REDIRECT_URL = "dashboard:home"
+
+GEMINI_API_KEY = config("GEMINI_API_KEY", default="")
+GEMINI_MODEL = config("GEMINI_MODEL", default="gemini-3.8-flash")
+GEMINI_MAX_INPUT_CHARS = config("GEMINI_MAX_INPUT_CHARS", default=30000, cast=int)
+GEMINI_TIMEOUT_SECONDS = config("GEMINI_TIMEOUT_SECONDS", default=30, cast=int)

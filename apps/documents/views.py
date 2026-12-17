@@ -37,4 +37,5 @@ def document_upload(request):
 
 def document_detail(request, pk: int):
     document = get_object_or_404(Document, pk=pk)
-    return render(request, "documents/detail.html", {"document": document})
+    latest_proposal = document.classification_proposals.order_by("-created_at").first()
+    return render(request, "documents/detail.html", {"document": document, "latest_proposal": latest_proposal})

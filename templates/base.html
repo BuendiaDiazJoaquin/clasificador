@@ -19,10 +19,16 @@
             <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:home' %}">Inicio</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'documents:list' %}">Documentos</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'news:list' %}">Noticias</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'reviews:queue' %}">Revisión</a></li>
           </ul>
-          <div class="d-flex gap-2">
+          <div class="d-flex gap-2 align-items-center">
             <a class="btn btn-outline-light btn-sm" href="{% url 'documents:upload' %}">Cargar documento</a>
             <a class="btn btn-warning btn-sm" href="{% url 'news:submit' %}">Registrar noticia</a>
+            {% if request.user.is_authenticated %}
+              <span class="navbar-text small ms-2">{{ request.user.username }}</span>
+            {% else %}
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'admin:login' %}">Ingresar</a>
+            {% endif %}
           </div>
         </div>
       </div>

@@ -6,7 +6,15 @@
     <h1 class="h4 mb-1">{{ article.title|default:article.source_url }}</h1>
     <p class="text-muted mb-0">Estado: {% include "news/partials/status_badge.html" with status=article.status %}</p>
   </div>
-  <a class="btn btn-outline-secondary" href="{% url 'news:list' %}">Volver</a>
+  <div class="d-flex gap-2">
+    {% if perms.reviews.review_proposal %}
+      <form method="post" action="{% url 'reviews:generate_news' article.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-primary" type="submit" {% if not article.normalized_text %}disabled{% endif %}>Clasificar con Gemini</button>
+      </form>
+    {% endif %}
+    <a class="btn btn-outline-secondary" href="{% url 'news:list' %}">Volver</a>
+  </div>
 </div>
 
 <div class="row g-3">
@@ -28,6 +36,18 @@
       <div class="card-body"><pre class="mb-0 small">{{ article.error_message }}</pre></div>
     </div>
     {% endif %}
+
+    <div class="card shadow-sm mt-3">
+      <div class="card-header">Clasificación asistida</div>
+      <div class="card-body">
+        {% if latest_proposal %}
+          <p class="mb-1">Última propuesta: {% include "reviews/partials/status_badge.html" with status=latest_proposal.status %}</p>
+          <a href="{% url 'reviews:detail' latest_proposal.pk %}">Ver propuesta #{{ latest_proposal.id }}</a>
+        {% else %}
+          <p class="text-muted mb-0">Sin propuestas todavía.</p>
+        {% endif %}
+      </div>
+    </div>
   </div>
   <div class="col-lg-8">
     <div class="card shadow-sm mb-3">
